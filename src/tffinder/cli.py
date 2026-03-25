@@ -2,14 +2,17 @@ from __future__ import annotations
 
 from typing import Optional
 
+import asyncio
 import typer
 from rich import box
 from rich.console import Console
 from rich.table import Table
 
+from .db.utils import init_db
 from .finder import TransformerFinder
-from .storage import ListingStore
+from .harvest.service import run_harvest
 from .logging import configure_logging
+from .storage import ListingStore
 
 app = typer.Typer(help="Compare Transformers figure prices across online retailers.")
 console = Console()
@@ -82,6 +85,24 @@ def search(
         console.print("[yellow]Some retailers failed to load:[/yellow]")
         for listing in errors:
             console.print(f"- {listing.retailer}: {listing.metadata.get('error')}")
+
+
+@app.command()
+def harvest() -> None:
+    """Harvest entire catalogs into the Postgres store."""
+
+    console.print("[bold]Harvesting retailer catalogs...[/bold]")
+    asyncio.run(run_harvest())
+    console.print("[green]Harvest complete.[/green]")
+
+
+@app.command()
+def initdb() -> None:
+    """Initialize the analytics database."""
+
+    console.print("[bold]Creating database schema...[/bold]")
+    asyncio.run(init_db())
+    console.print("[green]Database ready.[/green]")
 
 
 if __name__ == "__main__":

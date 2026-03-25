@@ -28,3 +28,17 @@ export interface SearchResponse {
   groups: Group[];
   errors: ApiError[];
 }
+
+export interface ListingSummary {
+  retailer: string;
+  price: number | null;
+  url: string;
+  rating: number | null;
+}
+
+export interface Recommendation {
+  product_id: string;
+  name: string;
+  hero_image: string | null;
+  listings: ListingSummary[];
+}

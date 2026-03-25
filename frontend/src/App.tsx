@@ -1,6 +1,7 @@
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
 import { GroupCard } from './components/GroupCard';
-import { ApiError, SearchResponse } from './types';
+import { RecommendedGrid } from './components/RecommendedGrid';
+import { ApiError, Recommendation, SearchResponse } from './types';
 
 const initialQuery = 'Legacy United Optimus Prime';
 
@@ -9,6 +10,7 @@ export default function App() {
   const [data, setData] = useState<SearchResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [recommendations, setRecommendations] = useState<Recommendation[]>([]);
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -33,6 +35,13 @@ export default function App() {
   };
 
   const hasGroups = data && data.groups.length > 0;
+
+  useEffect(() => {
+    fetch('/api/recommendations')
+      .then((res) => res.json())
+      .then((payload: Recommendation[]) => setRecommendations(payload))
+      .catch(() => {});
+  }, []);
 
   return (
     <div className="app-shell">
@@ -88,6 +97,8 @@ export default function App() {
           {loading ? 'Ping-ing retailers…' : 'No data yet. Run a scan to see pricing intel.'}
         </div>
       )}
+
+      <RecommendedGrid recommendations={recommendations} />
     </div>
   );
 }

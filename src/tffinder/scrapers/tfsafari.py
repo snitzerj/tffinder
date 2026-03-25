@@ -39,6 +39,7 @@ class TFSafariScraper(BaseScraper):
             title = product.get("title") or "Unknown"
             url = product.get("url") or product.get("handle") or ""
             price_text = product.get("price") or ""
+            image_url = product.get("image")
             listings.append(
                 Listing(
                     retailer=self.retailer,
@@ -46,6 +47,7 @@ class TFSafariScraper(BaseScraper):
                     price=parse_price(str(price_text)),
                     currency="USD",
                     url=self.absolutize(url),
+                    metadata={"image": image_url},
                     raw_price=str(price_text) if price_text else None,
                 )
             )

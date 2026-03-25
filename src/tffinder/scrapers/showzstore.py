@@ -21,6 +21,7 @@ class ShowZScraper(BaseScraper):
             title_el = card.select_one(".prod_name a")
             price_el = card.select_one(".price_data")
             review_el = card.select_one(".review_count")
+            image_el = card.select_one(".prod_box_pic img")
             title = title_el.text.strip() if title_el else "Unknown"
             url = title_el.get("href", "") if title_el else ""
             price_text = price_el.text.strip() if price_el else ""
@@ -32,6 +33,9 @@ class ShowZScraper(BaseScraper):
                         reviews = int(digits)
                     except ValueError:
                         reviews = None
+            image_url = None
+            if image_el:
+                image_url = image_el.get("data-srcset") or image_el.get("src")
             yield Listing(
                 retailer=self.retailer,
                 title=title,
@@ -39,5 +43,6 @@ class ShowZScraper(BaseScraper):
                 currency="USD",
                 url=self.absolutize(url),
                 reviews_count=reviews,
+                metadata={"image": self.absolutize(image_url) if image_url else None},
                 raw_price=price_text,
             )

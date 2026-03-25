@@ -22,6 +22,7 @@ class TFSourceScraper(BaseScraper):
             price_el = card.select_one(".product--price h5")
             rating_el = card.select_one(".rating")
             reviews_el = card.select_one(".rating--wrapper h6")
+            image_el = card.select_one(".product--img img")
             title = title_el.text.strip() if title_el else "Unknown"
             href = title_el.get("href", "") if title_el else ""
             price_text = price_el.get_text(strip=True) if price_el else ""
@@ -39,6 +40,9 @@ class TFSourceScraper(BaseScraper):
                         reviews = int(digits)
                     except ValueError:
                         reviews = None
+            image_url = None
+            if image_el:
+                image_url = image_el.get("src")
             yield Listing(
                 retailer=self.retailer,
                 title=title,
@@ -47,5 +51,6 @@ class TFSourceScraper(BaseScraper):
                 url=self.absolutize(href),
                 rating=rating,
                 reviews_count=reviews,
+                metadata={"image": image_url},
                 raw_price=price_text,
             )

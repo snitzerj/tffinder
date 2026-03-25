@@ -6,10 +6,12 @@ A small asynchronous CLI that searches several popular Transformers retailers (A
 
 - Parallel fetching with `aiohttp` so every retailer is queried at once.
 - A polite crawling layer that rate limits requests per host, adds jittery spacing, and retries with backoff.
+- Bulk harvest mode that walks retailer catalog pages and records every listing in Postgres (with pgvector embeddings) so you can build historical price intelligence.
 - Basic HTML/JSON parsers per-store that extract title, price, rating and review counts.
-- Persistent SQLite cache so repeated searches reuse the same listings instead of hitting retailer sites again.
-- Fuzzy grouping logic that consolidates matches for the same figure and highlights the cheapest store.
+- Persistent SQLite cache for the CLI plus a Postgres catalog for the React UI/recommendations.
+- Fuzzy grouping logic plus pgvector-based similarity matching to consolidate matches and highlight the cheapest store.
 - Aggregated ratings/reviews per group to act as a lightweight "consolidated reviews" snapshot.
+- Neon-styled React UI that now includes a recommendations grid sourced from the harvested catalog.
 
 > ⚠️ Retail sites often change their markup and can block scraping. Treat the scrapers as best-effort helpers that may need tweaks (selectors, headers, delays, proxies) before running against production traffic.
 
@@ -50,6 +52,39 @@ uvicorn tffinder.api:app --reload
 
 The API reuses the SQLite cache so repeated queries stay offline until the cache expires.
 
+### Catalog harvesting & Postgres setup
+
+The recommendation feed and historical data use PostgreSQL 16+ with the `pgvector` extension.
+
+1. Install Postgres 16 (or newer) and enable pgvector:
+
+   ```bash
+   brew install postgresql@16
+   brew install pgvector
+   createdb tffinder
+   psql tffinder -c 'CREATE EXTENSION IF NOT EXISTS vector;'
+   ```
+
+2. Export a database URL (or edit `TFFINDER_DATABASE_URL` in your shell):
+
+   ```bash
+   export TFFINDER_DATABASE_URL="postgresql+psycopg://postgres:postgres@localhost:5432/tffinder"
+   ```
+
+3. Create the schema:
+
+   ```bash
+   tffinder initdb
+   ```
+
+4. Run the polite bulk harvester (this respects the rate limiter and paginates through each retailer):
+
+   ```bash
+   tffinder harvest
+   ```
+
+Any harvested listings are automatically deduplicated, normalized, embedded, and linked into canonical products. The React UI will surface them in the "Energon-Powered Picks" section.
+
 ## React UI
 
 A Vite + React + TypeScript frontend lives under `frontend/`. It leans on a neon/metallic Transformers theme and consumes the `/api/search` endpoint.
@@ -66,11 +101,13 @@ Vite is configured to proxy `/api` calls to `http://localhost:8000`, so run the 
 
 - `src/tffinder/scrapers/`: one scraper per retailer plus shared plumbing.
 - `src/tffinder/politeness.py`: throttling/retry logic shared by every scraper.
-- `src/tffinder/storage.py`: SQLite-backed cache layer to persist listings per query.
+- `src/tffinder/storage.py`: SQLite-backed cache layer for the CLI.
+- `src/tffinder/db/`: SQLAlchemy models + pgvector integration for the catalog.
+- `src/tffinder/harvest/`: slow-but-polite crawler that records every retailer listing.
 - `src/tffinder/finder.py`: orchestrates scrapers, caching, clustering logic and acts as core service.
-- `src/tffinder/cli.py`: Typer/Rich based interface.
-- `src/tffinder/api.py`: FastAPI service surfacing finder data to the React UI.
+- `src/tffinder/api.py`: FastAPI service surfacing finder data plus aggregated recommendations for the React UI.
 - `frontend/`: Vite React SPA with a Transformers-themed UI consuming the API.
+- `tests/`: unit + integration tests (requires `pytest`, `pytest-asyncio`).
 
 ## Extending
 
@@ -79,3 +116,13 @@ Vite is configured to proxy `/api` calls to `http://localhost:8000`, so run the 
 3. Add any extra dependencies/selectors as needed.
 
 Consider adding retries, rate limiting, caching, proxy rotation or headless browser automation if the basic HTTP approach is not sufficient for a target retailer.
+
+## Tests & linting
+
+Install dev extras and run Ruff + Pytest (Postgres-backed tests require pgvector; the included fixtures fall back to SQLite for unit tests).
+
+```bash
+pip install -e .[dev]
+ruff check .
+pytest
+```

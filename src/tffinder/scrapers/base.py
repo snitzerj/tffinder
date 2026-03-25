@@ -70,13 +70,16 @@ class BaseScraper(ABC):
         html = await self.fetch(url)
         if self.debug_html_dir:
             self._dump_html(query, html)
+        return self.parse_html(html)[: self.limit]
+
+    def parse_html(self, html: str) -> List[Listing]:
         soup = BeautifulSoup(html, "html.parser")
         parsed = list(self.parse(soup))
         if not parsed:
             logger.debug("[%s] No HTML matches, trying structured data", self.retailer)
             parsed = list(self.parse_structured_data(soup))
         logger.info("[%s] Parsed %d listing(s)", self.retailer, len(parsed))
-        return parsed[: self.limit]
+        return parsed
 
     @abstractmethod
     def build_search_url(self, query: str) -> str:

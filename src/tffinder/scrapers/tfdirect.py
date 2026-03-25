@@ -21,6 +21,7 @@ class TFDirectScraper(BaseScraper):
             title_el = card.select_one(".pro_name a")
             price_el = card.select_one(".pro_price .price_data")
             reviews_el = card.select_one(".review_count")
+            image_el = card.select_one(".pic_box img")
             title = title_el.text.strip() if title_el else "Unknown"
             href = title_el.get("href", "") if title_el else ""
             price_text = price_el.text.strip() if price_el else ""
@@ -32,6 +33,9 @@ class TFDirectScraper(BaseScraper):
                         reviews = int(digits)
                     except ValueError:
                         reviews = None
+            image_url = None
+            if image_el:
+                image_url = image_el.get("data-src") or image_el.get("src")
             yield Listing(
                 retailer=self.retailer,
                 title=title,
@@ -39,5 +43,6 @@ class TFDirectScraper(BaseScraper):
                 currency="USD",
                 url=self.absolutize(href),
                 reviews_count=reviews,
+                metadata={"image": self.absolutize(image_url) if image_url else None},
                 raw_price=price_text,
             )
