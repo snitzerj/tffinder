@@ -1,0 +1,2 @@
+[console_scripts]
+tffinder = tffinder.cli:app

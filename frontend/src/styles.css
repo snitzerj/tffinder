@@ -1,0 +1,170 @@
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600&family=Inter:wght@400;600&display=swap');
+
+:root {
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: #f4f4f4;
+  background-color: #04060d;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(circle at top, #101c3c 0%, #04060d 60%);
+}
+
+#root {
+  min-height: 100vh;
+}
+
+a {
+  color: #5ed3ff;
+}
+
+.app-shell {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 2.5rem 1rem 4rem;
+}
+
+.hero-title {
+  font-family: 'Orbitron', 'Inter', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.25rem;
+  margin-bottom: 0.5rem;
+  font-size: clamp(1.5rem, 4vw, 2.5rem);
+  color: #81f3ff;
+}
+
+.hero-subtitle {
+  color: #a9b4d1;
+  margin-bottom: 1.5rem;
+}
+
+.search-form {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.search-input {
+  flex: 1;
+  padding: 0.85rem 1rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.05);
+  color: #fff;
+  font-size: 1rem;
+}
+
+.search-button {
+  border: none;
+  padding: 0 1.75rem;
+  border-radius: 999px;
+  font-family: 'Orbitron', sans-serif;
+  letter-spacing: 0.1rem;
+  text-transform: uppercase;
+  background: linear-gradient(135deg, #ff1864, #ff9a44);
+  color: #04060d;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.search-button:hover {
+  transform: translateY(-1px) scale(1.01);
+  box-shadow: 0 8px 20px rgba(255, 52, 117, 0.35);
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  background: rgba(130, 245, 255, 0.15);
+  color: #81f3ff;
+  margin-bottom: 1.25rem;
+}
+
+.error-callout {
+  margin-top: 1.5rem;
+  padding: 1rem;
+  background: rgba(255, 88, 88, 0.12);
+  border: 1px solid rgba(255, 88, 88, 0.4);
+  border-radius: 0.75rem;
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.group-card {
+  background: linear-gradient(160deg, rgba(10, 24, 50, 0.9), rgba(14, 9, 27, 0.85));
+  border-radius: 1rem;
+  padding: 1.25rem;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.35);
+}
+
+.group-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 1rem;
+}
+
+.group-title {
+  font-weight: 600;
+  color: #f8fbff;
+}
+
+.group-subtitle {
+  font-size: 0.9rem;
+  color: #9fb5d9;
+}
+
+.offer-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.offer-row:last-child {
+  border-bottom: none;
+}
+
+.offer-retailer {
+  font-weight: 600;
+  color: #f4f4f4;
+}
+
+.offer-price {
+  font-size: 1.05rem;
+  color: #ffc658;
+}
+
+.offer-rating {
+  font-size: 0.85rem;
+  color: #92ddff;
+}
+
+.empty-state {
+  padding: 3rem 1rem;
+  text-align: center;
+  color: #93a4c6;
+}
+
+@media (max-width: 640px) {
+  .search-form {
+    flex-direction: column;
+  }
+
+  .search-button {
+    width: 100%;
+    padding: 0.85rem 1rem;
+  }
+}
