@@ -97,6 +97,31 @@ npm run dev
 
 Vite is configured to proxy `/api` calls to `http://localhost:8000`, so run the FastAPI server alongside the frontend dev server. Build with `npm run build` when you want a production bundle.
 
+### GUI overview
+
+The React UI (under `frontend/`) keeps things simple:
+- **Search bar**: type any figure name and the SPA calls `GET /api/search`.
+- **Results grid**: each matched product shows the cheapest offer, per-retailer rows, and rating/review counts.
+- **Energon Picks**: a recommendation section populated from the harvested catalog (`/api/recommendations`).
+
+All cards link back to the original retailer page so you can buy where it’s cheapest.
+
+## Docker workflow
+
+You can run the entire stack (Postgres + API + frontend) with Docker:
+
+```bash
+cp .env.example .env        # adjust credentials if desired
+docker compose up --build
+```
+
+- Postgres (with pgvector) persists data inside the `postgres-data` volume; credentials come from `.env`.
+- The backend listens on `http://localhost:8000` and exposes the CLI via `docker compose exec backend python -m tffinder.cli ...`.
+- The frontend is served by nginx on `http://localhost:5173`, proxies `/api/*` calls to the backend, and serves the production build.
+- Set `RUN_HARVEST_ON_START=1` in `.env` if you want the container to trigger a harvest run during startup (defaults to `0` to keep boots snappy).
+
+To rebuild after code changes, run `docker compose up --build backend frontend`.
+
 ## Project structure
 
 - `src/tffinder/scrapers/`: one scraper per retailer plus shared plumbing.
